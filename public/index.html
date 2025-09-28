@@ -1,0 +1,591 @@
+<html>
+	<head>
+		<title>Jove Observatories</title>
+        <meta property="og:title" content="Jove Observatories" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="http://maps.ibns.tech/" />
+        <meta property="og:description" content="Maps of the Jove Observatory systems." />
+		<style>
+			svg text[data-v-c1ac0308] {
+				text-anchor: middle;
+			}
+            svg .inactive-region {
+                cursor: pointer;
+            }
+			svg .inactive-region .region-icon[data-v-c1ac0308] {
+				stroke: rgba(0.35, 0.65, 0.75, 0.5);
+				fill: #191c24;
+			}
+			svg .inactive-region .region-name[data-v-c1ac0308] {
+				font-size: 12px;
+				fill: #ffffff82;
+			}
+			svg .active-region .region-name[data-v-c1ac0308] {
+				font-size: 12px;
+				fill: #fffc;
+				font-weight: 700;
+			}
+			svg .active-region .signature-count[data-v-c1ac0308] {
+				font-size: 15px;
+				fill: #fff;
+			}
+			svg .active-region[data-v-c1ac0308] {
+				cursor: pointer;
+			}
+			svg .region-icon[data-v-c1ac0308] {
+				fill: transparent;
+			}
+			svg [href="#hs"][data-v-c1ac0308] {
+				fill: #427346;
+			}
+			svg [href="#ls"][data-v-c1ac0308] {
+				fill: #7b5225;
+			}
+			svg [href="#ns"][data-v-c1ac0308] {
+				fill: #78383b;
+			}
+			svg [href="#js"][data-v-c1ac0308] {
+				fill: #5d2225;
+			}
+			svg .jump[data-v-c1ac0308] {
+				stroke: rgba(0.35, 0.65, 0.75, 0.5);
+				stroke-width: 1;
+				stroke-dasharray: 5;
+			}
+			body {
+				background: #22293b
+			}
+            .title {
+                text-transform: capitalize;
+                color: #FFFFFFa6;
+                width: 800;
+                text-align: center;
+            }
+            .subtitle {
+                text-transform: lowercase;
+                color: #FFFFFF80;
+                margin-top: -25px;
+            }
+            .theft {
+                width: 800;
+                color: #ffffff21;
+                text-align: center;
+            }
+		</style>
+        <script>
+
+            let obs = [{ url:"https://evemaps.dotlan.net/map/Aridia/Bazadod,Chibi,Defsunun,Esubara,Fihrneh,Hoseen,Huna,Isid,Nema,Nouta,Pserz,Soza", region:"Aridia"}, 
+                    { url:"https://evemaps.dotlan.net/map/Black_Rise/Aivonen,Enaluri,Hykanima,Ikoskio,Immuri,Innia,Nisuwa,Onnamon,Raihbaka,Rakapas,Teskanen,Uchomida", region:"Black Rise"}, 
+                    { url:"https://evemaps.dotlan.net/map/Branch/2B7A-3,4DTQ-K,52G-NZ,AH-B84,BU-IU4,C-LP3N,C-VGYO,CX-1XF,I-7JR4,J52-BH,KMC-WI,LRWD-B,M-HU4V,NEH-CS,O-JPKH,P7Z-R3,Q-NJZ4,SVB-RE,T-Q2DD,W-4FA9,YG-82V,Z-K495", region:"Branch"}, 
+                    { url:"https://evemaps.dotlan.net/map/Cache/0LY-W1,I6-SYN,JZ-B5Y,LMM7-L,M-CNUD,NG-M8K,U-QMOA,U93O-A", region:"Cache"}, 
+                    { url:"https://evemaps.dotlan.net/map/Catch/25S-6P,3GD6-8,4-07MU,7LHB-Z,9-8GBA,AX-DOT,B-XJX4,E3-SDZ,EX-0LQ,F4R2-Q,F9E-KX,G-AOTH,GE-94X,I-8D0G,IS-R7P,JA-O6J,JWZ2-V,L7XS-5,OGL8-Q,SNFV-I,ZQ-Z3Y", region:"Catch"}, 
+                    { url:"https://evemaps.dotlan.net/map/Cloud_Ring/28O-JY,6-4V20,77-KDQ,8R-RTB,G8AD-C,O-IVNH,OU-X3P,QA1-BT,X-M9ON,XT-R36", region:"Cloud Ring"}, 
+                    { url:"https://evemaps.dotlan.net/map/Cobalt_Edge/1GT-MA,5E-EZC,5ED-4E,5HN-D6,87-1PM,CHP-76,DK0-N8,E-B957,E-BYOS,FV-YEA,FV1-RQ,HB-5L3,L-Z9NB,X-41DA,Y-RAW3", region:"Cobalt Edge"}, 
+                    { url:"https://evemaps.dotlan.net/map/Curse/ES-UWY,G-G78S,J7A-UR,K-MGJ7,V7D-JD,Y-K50G", region:"Curse"}, 
+                    { url:"https://evemaps.dotlan.net/map/Deklein/33RB-O,3JN9-Q,5W3-DG,E-FIC0,MXX5-9,MZ1E-P,N-TFXK,S-DN5M,TXME-A,U-TJ7Y,XCBK-X,ZOYW-O", region:"Deklein"}, 
+                    { url:"https://evemaps.dotlan.net/map/Delve/8F-TK3,D-W7F0,F-9PXR,HM-XR2,IP6V-X,KBAK-I,M-SRKS,QY6-RK,YZ9-F6,Z3V-1W,ZXB-VC", region:"Delve"}, 
+                    { url:"https://evemaps.dotlan.net/map/Derelik/Abha,Agha,Akhrad,Asabona,Asghatil,Bayuka,Bekirdod,Faspera,Fovihi,Hahyil,Hasateem,Ihal,Juddi,Kuharah,Moh,Nimambal,Ordize,Salashayama,Sasta,Sendaya,Serad,Shach,Shala,Shamahi,Shenela,Uplingur,Yuzier", region:"Derelik"}, 
+                    { url:"https://evemaps.dotlan.net/map/Detorid/0-G8NO,1KAW-T,3-LJW3,4NDT-W,5J4K-9,62O-UE,7-A6XV,9-02G0,9N-0HF,BOZ1-O,D-0UI0,E51-JE,GC-LTF,GR-X26,I-9GI1,L-QQ6P,L8-WNE,NB-ALM,P7MI-T,PQRE-W,RZ-PIY,S-51XG,SY-UWN,T-0JWP,TYB-69,U-MFTL,XA5-TY,Z-2Y2Y", region:"Detorid"}, 
+                    { url:"https://evemaps.dotlan.net/map/Devoid/Arayar,Arzad,Dihra,Hakshma,Halenan,Itsyamil,Mendori,Nidebora,Odin,Raa,Roushzar,Sosan,Thakala", region:"Devoid"}, 
+                    { url:"https://evemaps.dotlan.net/map/Domain/Afivad,Ana,Arbaz,Ardishapur_Prime,Ashab,Avair,Boranai,Cailanar,Ebidan,Ebtesham,Erzoh,Esteban,Fabin,Faswiba,Galeh,Hadonoo,Hutian,Jambu,Joppaya,Knophtikoo,Murzi,Nadohman,Nakri,Nifshed,Nomash,Rimbah,Seiradih,Sharji,Shuria,Sobenah,Somouh,Valmu,Yeeramoun,Yuhelia,Zaimeth,Ziona,Ziriert", region:"Domain"}, 
+                    { url:"https://evemaps.dotlan.net/map/Esoteria/6EK-BV,C-PEWN,CR-0E5,D-FVI7,F-UVBV,G-4H4C,G-YZUX,G2-INZ,HHE5-L,IPX-H5,JAUD-V,NIZJ-0,P9F-ZG,PE-H02,Q1-R7K,R-ARKN,SN9S-N,YRV-MZ", region:"Esoteria"}, 
+                    { url:"https://evemaps.dotlan.net/map/Essence/Adrel,Algogille,Andole,Arant,Arnon,Charmerout,Haine,Heydieles,Hulmate,Isenan,Mesybier,Vifrevaert,Wysalan", region:"Essence"}, 
+                    { url:"https://evemaps.dotlan.net/map/Etherium_Reach/1PF-BC,3IK-7O,4-QDIX,89-JPE,8KE-YS,9P-870,CT8K-0,F69O-M,IRD-HU,KGT3-6,KMH-J1,RO-0PZ,WPV-JN", region:"Etherium Reach"}, 
+                    { url:"https://evemaps.dotlan.net/map/Everyshore/Amattens,Antollare,Athinard,Cherore,Leremblompes,Marosier,Mormoen,Mya,Scuelazyns", region:"Everyshore"}, 
+                    { url:"https://evemaps.dotlan.net/map/Fade/0-ARFO,O1Y-ED,X36Y-G", region:"Fade"}, 
+                    { url:"https://evemaps.dotlan.net/map/Feythabolis/2-F3OE,2UK4-N,3-BADZ,6O-XIO,CL-J9W,DUU1-K,I9-ZQZ,K-X5AX,OXC-UL,P8-BKO,PO-3QW,QK-CDG,U-BXU9,UB5Z-3,UD-VZW,X6-J6R,Z-PNIA,ZID-LE", region:"Feythabolis"}, 
+                    { url:"https://evemaps.dotlan.net/map/Fountain/15U-JY,6F-H3W,7BX-6F,7X-02R,87XQ-0,A-HZYL,AC2E-3,CHA2-Q,G-UTHL,H-S80W,HMF-9D,I-CUVX,IGE-RI,JGOW-Y,KCT-0A,L-1SW8,P5-EFH,PXF-RF,Q-XEB3,R3W-XU,SPLE-Y,UAYL-F,V6-NY1,YRNJ-8,Z-YN5Y,Z9PP-H", region:"Fountain"}, 
+                    { url:"https://evemaps.dotlan.net/map/Geminate/39-DGG,4-CUM5,4K0N-J,6L78-1,B-F1MI,BWF-ZZ,D-I9HJ,FDZ4-A,HKYW-T,K42-IE,L-TOFR,LX-ZOJ,O2O-2X,QKTR-L,SR-KBB,TDE4-H,TJM-JJ,WH-2EZ", region:"Geminate"}, 
+                    { url:"https://evemaps.dotlan.net/map/Genesis/Access,Central_Point,Chamja,Dom-Aphis,Habu,Hadji,Hesarid,Madomi,Malma,Nasreri,New_Eden,Ourapheh,Pashanai,Sibe,Sigga,Simela,Tahli,Vecamia", region:"Genesis"}, 
+                    { url:"https://evemaps.dotlan.net/map/Great_Wildlands/4M-P1I,7Q-8Z2,8DL-CP,B-VIP9,DE71-9,F5-CGW,HB-1NJ,IX8-JB,N-RAEL,NE-3GR,QM-20X,QQ3-YI,R-ESG0,TET3-B,UNJ-GX,UT-UZB,V89M-R,Y4-GQV,YUY-LM,ZM-DNR", region:"Great Wildlands"}, 
+                    { url:"https://evemaps.dotlan.net/map/Heimatar/Abudban,Ameinaka,Bogelek,Bosboger,Eystur,Frarn,Krilmokenur,Larkugei,Obrolber,Otraren,Rokofur,Sist", region:"Heimatar"}, 
+                    { url:"https://evemaps.dotlan.net/map/Immensea/6-I162,AC-7LZ,CJNF-J,FRTC-5,NS2L-4,O7-7UX,R-ORB7,U9U-TQ,Y-C4AL,Y-FZ5N,Y19P-1", region:"Immensea"}, 
+                    { url:"https://evemaps.dotlan.net/map/Impass/01TG-J,4OIV-X,6E-MOW,DDI-B7,DY-40Z,E7VE-V,GU-9F4,PZMA-E,X-0CKQ,Z-N9IP", region:"Impass"}, 
+                    { url:"https://evemaps.dotlan.net/map/Insmother/0-VG7A,1ZF-PJ,4CJ-AC,5-2PQU,5C-RPA,88A-RA,B-II34,C1G-XC,EKPB-3,EUU-4N,F3-8X2,F39H-1,GDHN-K,GK5Z-T,HL-VZX,KD-KPR,L5-UWT,MOCW-2,N-O53U,N7-BIY,O-7LAI,RD-FWY,V-QXXK,VBPT-T,XQP-9C,ZO-4AR", region:"Insmother"}, 
+                    { url:"https://evemaps.dotlan.net/map/Kador/Aharalel,Ansasos,Ardhis,Asrios,Bersyrim,Chanoun,Halibai,Hikansog,Hiremir,Ithar,Jennim,Miah,Oberen,Peyiri,Rayeret,Salah,Ustnia", region:"Kador"}, 
+                    { url:"https://evemaps.dotlan.net/map/Khanid/Arzieh,Ashmarir,Aurejet,Dimoohan,Fanathor,Firbha,Gidali,Hishai,Kuhri,Moro,Nahrneder,Nakis,Parses,Reteka,Sassecho,Sazre,Seshala,Talidal,Tzashrah,Zahefeus", region:"Khanid"}, 
+                    { url:"https://evemaps.dotlan.net/map/Kor-Azor/Ami,Andrub,Annad,Khabara,Masanuh,Mora,Nakregde,Rannoze,Shaha,Tralasa", region:"Kor-Azor"}, 
+                    { url:"https://evemaps.dotlan.net/map/Lonetrek/Aivoli,Ajanen,Ekura,Hakonen,Isseras,Kirras,Korama,Oishami,Ossa,Rauntaka,Ruvas,Sotrentaira,Tartoken,Tunttaras,Vuorrassi,Yoma", region:"Lonetrek"}, 
+                    { url:"https://evemaps.dotlan.net/map/Malpais/1NZV-7,7T-0QS,APES-G,DAI-SH,F-TQWO,GL6S-2,H-EBQG,HG-YEQ,IBOX-2,JA-G0T,N-YLOE,NBW-GD,NSI-MW,POQP-K,PWPY-4,QSCO-D,RUF3-O,S5W-1Z,VVB-QH,XTVZ-E,Y-XZA7,ZOPZ-6", region:"Malpais"}, 
+                    { url:"https://evemaps.dotlan.net/map/Metropolis/Agtver,Aldilur,Ardar,Arifsdald,Arnstur,Aset,Asgeir,Atonder,Auner,Earwik,Egbonbet,Egmar,Erindur,Erstet,Erstur,Eszur,Eygfe,Fildar,Hakeri,Hilfhurmur,Hjoramold,Hodrold,Jondik,Lasleinur,Lirerim,Nakugard,Nedegulf,Sirekur,Situner,Tabbetzur", region:"Metropolis"}, 
+                    { url:"https://evemaps.dotlan.net/map/Molden_Heath/Altbrard,Gulfonodi,Hedaleolfarber,Hegfunden,Hrokkur,Illamur,Orien,Osvetur,Sakulda,Varigne", region:"Molden Heath"}, 
+                    { url:"https://evemaps.dotlan.net/map/Oasa/3-JG3X,6U-MFQ,DGDT-3,HO4E-Q,IG-4OF,IO-R2S,JXQJ-B,KED-2O,MZLW-9,RJBC-I,U-RELP,U9SE-N,X-CYNC,X-Z4JW,XKM-DE,Y-770C", region:"Oasa"}, 
+                    { url:"https://evemaps.dotlan.net/map/Omist/7-8EOE,99-0GS,9MWZ-B,C-WPWH,DJK-67,H90-C9,KR8-27,L-AS00,M9-FIB,OKEO-X,X-EHHD,Z-7OK1", region:"Omist"}, 
+                    { url:"https://evemaps.dotlan.net/map/Outer_Passage/0-4VQL,2ULC-J,2WU-XT,4AZV-W,4O-ZRI,8-AA98,CNHV-M,J7X-VN,KGCF-5,MC4C-H,N-I024,QFRV-2,QHH-13,QOK-SX,TFPT-U,WIO-OL,XUPK-Z,YQM-P1,ZZK-VF", region:"Outer Passage"}, 
+                    { url:"https://evemaps.dotlan.net/map/Outer_Ring/0-WVQS,0D-CHA,A-5M31,C0T-77,CT7-5V,F5FO-U,JKJ-VJ,T-Z6J2", region:"Outer Ring"}, 
+                    { url:"https://evemaps.dotlan.net/map/Paragon_Soul/3PPT-9,ARBX-9,GQ2S-8,H8-ZTO,LD-2VL,O-MCZR,O-N589", region:"Paragon Soul"}, 
+                    { url:"https://evemaps.dotlan.net/map/Period_Basis/08S-39,E-DOF2,RYQC-I,TCAG-3,VQE-CN,Z-M5A1", region:"Period Basis"}, 
+                    { url:"https://evemaps.dotlan.net/map/Perrigen_Falls/0-U2M4,4-1ECP,9-ZA4Z,A1F-22,BEG-RL,E-WMT7,H-29TM,J9A-BH,JPEZ-R,JZ-UQC,LW-YEW,M4-KX5,MJ-5F9,MTO2-2,O-QKSM,OP7-BP,PE-SAM,PFV-ZH,RY-2FX,SY-OLX,TAL1-3,VWES-Y,XU7-CH", region:"Perrigen Falls"}, 
+                    { url:"https://evemaps.dotlan.net/map/Placid/Algasienan,Alsavoinon,Amoen,Aubonnie,Aulbres,Cumemare,Dastryns,Evaulon,Gallusiene,Mercomesier,Moclinamaud,Oicx,Pain", region:"Placid"}, 
+                    { url:"https://evemaps.dotlan.net/map/Providence/2V-CS5,8P9-BM,9UY4-H,D-6WS1,FSW-3C,GN7-XY,HP-6Z6,I-MGAB,K1Y-5H,MH9C-S,N-RMSH,OXIY-V,QBL-BV,QR-K85,TU-O0T", region:"Providence"}, 
+                    { url:"https://evemaps.dotlan.net/map/Pure_Blind/12YA-2,4-ABS8,5ZXX-K,JC-YX8,KQK1-2,R-2R0G,RORZ-H,RZC-16,S-MDYI,U-INPD,UC3H-Y,UI-8ZE,WW-KGD", region:"Pure Blind"}, 
+                    { url:"https://evemaps.dotlan.net/map/Querious/3D5K-R,8B-SAJ,A-BO4V,A3-LOG,E-VKJV,ED-L9T,KEJY-U,MKD-O8,O3L-95,OGY-6D,RF-CN3,TV8-HS,UVHO-F,UYU-VV,W6V-VM,Z-UZZN", region:"Querious"}, 
+                    { url:"https://evemaps.dotlan.net/map/Scalding_Pass/1QZ-Y9,2-KPW6,4E-EZS,6-KPAB,9PX2-F,F2-NXA,FYD-TO,GN-PDU,H5N-V7,IAK-JW,JLO-Z3,K7-LDX,LBC-AW,LQ-OAI,NSBE-L,Q-K2T7,Q-NA5H,U2-28D,V-F6DQ,WFFE-4,WV0D-1,X9V-15", region:"Scalding Pass"}, 
+                    { url:"https://evemaps.dotlan.net/map/Sinq_Laison/Adiere,Adrallezoen,Alles,Augnais,Aunia,Balle,Bamiette,Basgerin,Colelie,Crielere,Croleur,Doussivitte,Dunraelare,Eglennaert,Fluekele,Gallareue,Iyen-Oursta,Lamadent,Lermireve,Pucherie,Sharuveil,Stegette,Unel", region:"Sinq Laison"}, 
+                    { url:"https://evemaps.dotlan.net/map/Solitude/Aeter,Anckee,Maire,Odinesyn,Ogaria,Pertnineere,Stoure,Toustain,Weraroix,Yvelet", region:"Solitude"}, 
+                    { url:"https://evemaps.dotlan.net/map/Stain/2B-3M4,2IGP-1,373Z-7,37S-KO,42-UOW,4XW2-D,6QBH-S,A-GPTM,B-G1LG,CJF-1P,FV-SE8,G-ME2K,J-AYLV,JU-UYK,L6B-0N,LGK-VP,LGL-SD,O-CT8N,TL-T9Z,UKYS-5,WEQT-K,WHG2-7,X5O1-L,XFBE-T,Y1-UQ2", region:"Stain"}, 
+                    { url:"https://evemaps.dotlan.net/map/Syndicate/0LTQ-C,2G38-I,5-FGQI,5-T0PZ,5-VKCN,51-5XG,57-YRU,6-CZ49,617I-I,9U-TTJ,BY-S36,CIS-7X,DUV-5Y,EU0I-T,FD-MLJ,KFR-ZE,Poitot,T-LIWS,ZN0-SR", region:"Syndicate"}, 
+                    { url:"https://evemaps.dotlan.net/map/Tash-Murkon/Abai,Adahum,Ahkour,Ahrosseas,Arakor,Chamume,Gyerzen,Hilaban,Hoona,Ivih,Kerepa,Lari,Mani,Paye,Pera,Phoren,Pimsu,Remoriu,Rumida,Safilbab,Saminer,Teshkat,Tew,Yeder", region:"Tash-Murkon"}, 
+                    { url:"https://evemaps.dotlan.net/map/Tenal/3DR-CR,5-O8B1,6OYQ-Z,7D-PAT,A1RR-M,EOY-BG,KMV-CQ,PNS7-J,Q1U-IU,S-1LIO,SZ6-TA,T-K10W,WV-0R2,ZK-YQ3", region:"Tenal"}, 
+                    { url:"https://evemaps.dotlan.net/map/Tenerifis/0P-U0Q,16AM-3,3L3N-X,9-980U,BW-WJ2,F-ZBO0,FE-6YQ,H-HWQR,JI1-SY,KW-OAM,MS1-KJ,NZW-ZO,PEK-8Z,T-AKQZ,WB-AYY,Y-EQ0C,Y-ORBJ,ZD1-Z2,ZO-P5K", region:"Tenerifis"}, 
+                    { url:"https://evemaps.dotlan.net/map/The_Bleak_Lands/Anka,Hakodan,Komaa,Kurniainen,Otelen,Saikamon,Uusanen", region:"The Bleak Lands"}, 
+                    { url:"https://evemaps.dotlan.net/map/The_Citadel/Aikoro,Hasama,Hysera,Irjunen,Ishomilken,Isutaka,Kaunokka,Kausaaja,Komo,Konola,Kulelen,Kusomonmon,Laah,Onatoh,Sankkasen,Santola,Tama,Uotila,Yashunen", region:"The Citadel"}, 
+                    { url:"https://evemaps.dotlan.net/map/The_Forge/Ahtulaima,Akkio,Akora,Jakanerva,Mahtista,Nomaa,Nuken,Obanen,Ohkunen,Osaa,Otomainen,Outuni,Shihuken,Ukkalen,Uoyonen", region:"The Forge"}, 
+                    { url:"https://evemaps.dotlan.net/map/The_Kalevala_Expanse/6FS-CZ,86L-9F,BM-VYZ,BVRQ-O,C3J0-O,EPCD-D,HD-HOZ,HPV-RJ,J-OAH2,JT2I-7,K76A-3,LE-67X,R1O-GN,SH6X-F,TA9T-P", region:"The Kalevala Expanse"}, 
+                    { url:"https://evemaps.dotlan.net/map/The_Spire/B9EA-G,C6C-K9,E-BFLT,ETO-OT,GTB-O4,H4X-0I,HIK-MC,K-XJJT,K-YL9T,KPI-OW,M-NP5O,OTJ9-E,P65-TA,RXA-W1", region:"The Spire"}, 
+                    { url:"https://evemaps.dotlan.net/map/Tribute/C2X-M5,C8VC-S,F-749O,NJ4X-S,S8-NSQ,SH1-6P,V0DF-2,W-UQA5,WH-JCA,XD-TOV", region:"Tribute"}, 
+                    { url:"https://evemaps.dotlan.net/map/Vale_of_the_Silent/0MV-4W,1N-FJ8,1VK-6B,1W-0KS,5T-KM3,6WW-28,7-K5EL,BR-6XP,FS-RFL,H-NOU5,JZV-F4,LS9B-9,MGAM-4,MQ-O27,O-LR1H,P3EN-E,Q-R3GP,S-NJBB,VI2K-J,XSQ-TF,Z-8Q65,ZA0L-U", region:"Vale of the Silent"}, 
+                    { url:"https://evemaps.dotlan.net/map/Venal/0-XIDJ,2PLH-3,4RX-EE,9-266Q,92K-H2,9IPC-E,AJCJ-1,EK2-ET,HBD-CC,K3JR-J,M2-2V1,N-Q5PW,N5Y-4N,OJ-CT4,Y6-HPG", region:"Venal"}, 
+                    { url:"https://evemaps.dotlan.net/map/Verge_Vendor/Adallier,Alenia,Arraron,Channace,Claulenne,Merolles,Raneilles,Scolluzer,Tierijev", region:"Verge Vendor"}, 
+                    { url:"https://evemaps.dotlan.net/map/Wicked_Creek/3Q-VZA,4-EFLU,5NQI-E,8-OZU1,EIH-IU,G9L-LP,GPD5-0,HD-AJ7,HPBE-D,J-RXYN,J7-BDX,JEQG-7,JQU-KY,R0-DMM,U104-3", region:"Wicked Creek"}]
+            
+            
+            function openMap(ele) {
+                let region = ele.children[1].textContent;
+                window.open(obs.find(o=> o.region == region).url, '_blank')
+            }
+            
+        </script>
+	</head>
+	<body>
+        <h1 class="title">Jove Observatories</h1>
+        <h4 class="title subtitle">Select a region to view a map of it's observatories</h3>
+        
+		<svg data-v-c1ac0308="" data-v-4593d129="" width="800" height="700">
+            <defs data-v-c1ac0308="">
+                <polygon data-v-c1ac0308="" id="ns" points="-6,-14 6,-14 14,-6 14,6 6,14 -6,14 -14,6 -14,-6"></polygon>
+                <polygon data-v-c1ac0308="" id="ls" points="-15,0 -7.5,-13 7.5,-13 15,0 7.5,13 -7.5,13"></polygon>
+                <circle data-v-c1ac0308="" id="js" r="16"></circle>
+                <rect data-v-c1ac0308="" id="hs" x="-13" y="-13" width="26" height="26"></rect>
+            </defs>
+            <g data-v-c1ac0308="">
+                <!-- #region lines -->
+                <line data-v-c1ac0308="" x1="496.48" y1="434.48" x2="392.8" y2="450.48" class="jump"></line>
+                <line data-v-c1ac0308="" x1="496.48" y1="434.48" x2="492.88" y2="364.72" class="jump"></line>
+                <line data-v-c1ac0308="" x1="496.48" y1="434.48" x2="528.1600000000001" y2="485.67999999999995" class="jump"></line>
+                <line data-v-c1ac0308="" x1="496.48" y1="434.48" x2="392.8" y2="512.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="496.48" y1="434.48" x2="559.12" y2="374.32000000000005" class="jump"></line>
+                <line data-v-c1ac0308="" x1="496.48" y1="434.48" x2="629.68" y2="385.84000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="475.59999999999997" y1="256.56" x2="397.84" y2="255.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="475.59999999999997" y1="256.56" x2="188.32" y2="387.12" class="jump"></line>
+                <line data-v-c1ac0308="" x1="475.59999999999997" y1="256.56" x2="414.40000000000003" y2="191.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="475.59999999999997" y1="256.56" x2="327.28000000000003" y2="319.28000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="475.59999999999997" y1="256.56" x2="530.32" y2="216.23999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="475.59999999999997" y1="256.56" x2="594.4" y2="253.35999999999999" class="jump"></line>
+                <line data-v-c1ac0308="" x1="475.59999999999997" y1="256.56" x2="523.12" y2="318" class="jump"></line>
+                <line data-v-c1ac0308="" x1="475.59999999999997" y1="256.56" x2="488.56" y2="168.24" class="jump"></line>
+                <line data-v-c1ac0308="" x1="488.56" y1="168.24" x2="530.32" y2="216.23999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="488.56" y1="168.24" x2="415.84000000000003" y2="134.32" class="jump"></line>
+                <line data-v-c1ac0308="" x1="488.56" y1="168.24" x2="590.08" y2="182.95999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="674.32" y1="551.5999999999999" x2="623.2" y2="503.6" class="jump"></line>
+                <line data-v-c1ac0308="" x1="674.32" y1="551.5999999999999" x2="722.56" y2="462.64000000000004" class="jump"></line>
+                <line data-v-c1ac0308="" x1="674.32" y1="551.5999999999999" x2="538.24" y2="591.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="674.32" y1="551.5999999999999" x2="521.6800000000001" y2="540.08" class="jump"></line>
+                <line data-v-c1ac0308="" x1="623.2" y1="503.6" x2="722.56" y2="462.64000000000004" class="jump"></line>
+                <line data-v-c1ac0308="" x1="623.2" y1="503.6" x2="639.04" y2="447.28000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="755.68" y1="351.92" x2="722.56" y2="462.64000000000004" class="jump"></line>
+                <line data-v-c1ac0308="" x1="755.68" y1="351.92" x2="629.68" y2="385.84000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="755.68" y1="351.92" x2="720.4" y2="260.4" class="jump"></line>
+                <line data-v-c1ac0308="" x1="755.68" y1="351.92" x2="755.68" y2="195.76" class="jump"></line>
+                <line data-v-c1ac0308="" x1="639.04" y1="447.28000000000003" x2="528.1600000000001" y2="485.67999999999995" class="jump"></line>
+                <line data-v-c1ac0308="" x1="639.04" y1="447.28000000000003" x2="629.68" y2="385.84000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="639.04" y1="447.28000000000003" x2="722.56" y2="462.64000000000004" class="jump"></line>
+                <line data-v-c1ac0308="" x1="722.56" y1="462.64000000000004" x2="594.4" y2="253.35999999999999" class="jump"></line>
+                <line data-v-c1ac0308="" x1="722.56" y1="462.64000000000004" x2="720.4" y2="260.4" class="jump"></line>
+                <line data-v-c1ac0308="" x1="415.84000000000003" y1="134.32" x2="414.40000000000003" y2="191.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="415.84000000000003" y1="134.32" x2="339.52" y2="141.35999999999999" class="jump"></line>
+                <line data-v-c1ac0308="" x1="415.84000000000003" y1="134.32" x2="426.64000000000004" y2="88.88" class="jump"></line>
+                <line data-v-c1ac0308="" x1="629.68" y1="385.84000000000003" x2="528.1600000000001" y2="485.67999999999995" class="jump"></line>
+                <line data-v-c1ac0308="" x1="629.68" y1="385.84000000000003" x2="559.12" y2="374.32000000000005" class="jump"></line>
+                <line data-v-c1ac0308="" x1="629.68" y1="385.84000000000003" x2="594.4" y2="253.35999999999999" class="jump"></line>
+                <line data-v-c1ac0308="" x1="629.68" y1="385.84000000000003" x2="523.12" y2="318" class="jump"></line>
+                <line data-v-c1ac0308="" x1="629.68" y1="385.84000000000003" x2="530.32" y2="216.23999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="528.1600000000001" y1="485.67999999999995" x2="430.96000000000004" y2="565.04" class="jump"></line>
+                <line data-v-c1ac0308="" x1="528.1600000000001" y1="485.67999999999995" x2="497.2" y2="400.55999999999995" class="jump"></line>
+                <line data-v-c1ac0308="" x1="657.76" y1="223.92" x2="652" y2="154.8" class="jump"></line>
+                <line data-v-c1ac0308="" x1="657.76" y1="223.92" x2="590.08" y2="182.95999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="657.76" y1="223.92" x2="720.4" y2="140.07999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="657.76" y1="223.92" x2="594.4" y2="253.35999999999999" class="jump"></line>
+                <line data-v-c1ac0308="" x1="657.76" y1="223.92" x2="720.4" y2="260.4" class="jump"></line>
+                <line data-v-c1ac0308="" x1="430.96000000000004" y1="565.04" x2="392.8" y2="512.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="430.96000000000004" y1="565.04" x2="173.92" y2="497.2" class="jump"></line>
+                <line data-v-c1ac0308="" x1="430.96000000000004" y1="565.04" x2="521.6800000000001" y2="540.08" class="jump"></line>
+                <line data-v-c1ac0308="" x1="430.96000000000004" y1="565.04" x2="538.24" y2="591.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="430.96000000000004" y1="565.04" x2="350.32" y2="593.2" class="jump"></line>
+                <line data-v-c1ac0308="" x1="430.96000000000004" y1="565.04" x2="455.43999999999994" y2="614.96" class="jump"></line>
+                <line data-v-c1ac0308="" x1="430.96000000000004" y1="565.04" x2="217.84" y2="560.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="426.64000000000004" y1="88.88" x2="319.36" y2="53.04" class="jump"></line>
+                <line data-v-c1ac0308="" x1="426.64000000000004" y1="88.88" x2="497.2" y2="400.55999999999995" class="jump"></line>
+                <line data-v-c1ac0308="" x1="426.64000000000004" y1="88.88" x2="385.59999999999997" y2="31.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="426.64000000000004" y1="88.88" x2="652" y2="154.8" class="jump"></line>
+                <line data-v-c1ac0308="" x1="426.64000000000004" y1="88.88" x2="467.68" y2="34.480000000000004" class="jump"></line>
+                <line data-v-c1ac0308="" x1="414.40000000000003" y1="191.28" x2="397.84" y2="255.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="414.40000000000003" y1="191.28" x2="351.76" y2="211.76" class="jump"></line>
+                <line data-v-c1ac0308="" x1="414.40000000000003" y1="191.28" x2="339.52" y2="141.35999999999999" class="jump"></line>
+                <line data-v-c1ac0308="" x1="720.4" y1="260.4" x2="594.4" y2="253.35999999999999" class="jump"></line>
+                <line data-v-c1ac0308="" x1="720.4" y1="260.4" x2="720.4" y2="140.07999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="720.4" y1="260.4" x2="652" y2="154.8" class="jump"></line>
+                <line data-v-c1ac0308="" x1="720.4" y1="260.4" x2="755.68" y2="195.76" class="jump"></line>
+                <line data-v-c1ac0308="" x1="284.08000000000004" y1="488.88" x2="316.48" y2="438.32" class="jump"></line>
+                <line data-v-c1ac0308="" x1="284.08000000000004" y1="488.88" x2="250.95999999999998" y2="413.36" class="jump"></line>
+                <line data-v-c1ac0308="" x1="284.08000000000004" y1="488.88" x2="173.92" y2="497.2" class="jump"></line>
+                <line data-v-c1ac0308="" x1="284.08000000000004" y1="488.88" x2="350.32" y2="593.2" class="jump"></line>
+                <line data-v-c1ac0308="" x1="284.08000000000004" y1="488.88" x2="392.8" y2="512.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="755.68" y1="195.76" x2="759.28" y2="98.48" class="jump"></line>
+                <line data-v-c1ac0308="" x1="755.68" y1="195.76" x2="652" y2="154.8" class="jump"></line>
+                <line data-v-c1ac0308="" x1="350.32" y1="593.2" x2="322.96000000000004" y2="639.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="350.32" y1="593.2" x2="115.6" y2="628.4000000000001" class="jump"></line>
+                <line data-v-c1ac0308="" x1="339.52" y1="141.35999999999999" x2="312.88" y2="95.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="339.52" y1="141.35999999999999" x2="238.72000000000003" y2="204.72000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="339.52" y1="141.35999999999999" x2="199.12" y2="128.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="523.12" y1="318" x2="327.28000000000003" y2="319.28000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="523.12" y1="318" x2="492.88" y2="364.72" class="jump"></line>
+                <line data-v-c1ac0308="" x1="523.12" y1="318" x2="497.2" y2="400.55999999999995" class="jump"></line>
+                <line data-v-c1ac0308="" x1="523.12" y1="318" x2="392.8" y2="399.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="521.6800000000001" y1="540.08" x2="538.24" y2="591.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="316.48" y1="438.32" x2="199.12" y2="449.20000000000005" class="jump"></line>
+                <line data-v-c1ac0308="" x1="316.48" y1="438.32" x2="250.95999999999998" y2="413.36" class="jump"></line>
+                <line data-v-c1ac0308="" x1="594.4" y1="253.35999999999999" x2="590.08" y2="182.95999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="594.4" y1="253.35999999999999" x2="652" y2="154.8" class="jump"></line>
+                <line data-v-c1ac0308="" x1="559.12" y1="374.32000000000005" x2="492.88" y2="364.72" class="jump"></line>
+                <line data-v-c1ac0308="" x1="559.12" y1="374.32000000000005" x2="523.12" y2="318" class="jump"></line>
+                <line data-v-c1ac0308="" x1="530.32" y1="216.23999999999998" x2="590.08" y2="182.95999999999998" class="jump"></line>
+                <line data-v-c1ac0308="" x1="530.32" y1="216.23999999999998" x2="523.12" y2="318" class="jump"></line>
+                <line data-v-c1ac0308="" x1="492.88" y1="364.72" x2="392.8" y2="450.48" class="jump"></line>
+                <line data-v-c1ac0308="" x1="492.88" y1="364.72" x2="327.28000000000003" y2="319.28000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="492.88" y1="364.72" x2="392.8" y2="399.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="455.43999999999994" y1="614.96" x2="538.24" y2="591.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="455.43999999999994" y1="614.96" x2="448.96" y2="670" class="jump"></line>
+                <line data-v-c1ac0308="" x1="327.28000000000003" y1="319.28000000000003" x2="252.39999999999998" y2="247.60000000000002" class="jump"></line>
+                <line data-v-c1ac0308="" x1="327.28000000000003" y1="319.28000000000003" x2="257.44" y2="310.96" class="jump"></line>
+                <line data-v-c1ac0308="" x1="327.28000000000003" y1="319.28000000000003" x2="392.8" y2="399.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="327.28000000000003" y1="319.28000000000003" x2="188.32" y2="387.12" class="jump"></line>
+                <line data-v-c1ac0308="" x1="327.28000000000003" y1="319.28000000000003" x2="397.84" y2="255.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="327.28000000000003" y1="319.28000000000003" x2="316.48" y2="438.32" class="jump"></line>
+                <line data-v-c1ac0308="" x1="397.84" y1="255.92" x2="351.76" y2="211.76" class="jump"></line>
+                <line data-v-c1ac0308="" x1="397.84" y1="255.92" x2="252.39999999999998" y2="247.60000000000002" class="jump"></line>
+                <line data-v-c1ac0308="" x1="397.84" y1="255.92" x2="186.16" y2="286" class="jump"></line>
+                <line data-v-c1ac0308="" x1="319.36" y1="53.04" x2="312.88" y2="95.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="319.36" y1="53.04" x2="385.59999999999997" y2="31.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="392.8" y1="450.48" x2="392.8" y2="399.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="392.8" y1="450.48" x2="392.8" y2="512.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="392.8" y1="450.48" x2="316.48" y2="438.32" class="jump"></line>
+                <line data-v-c1ac0308="" x1="257.44" y1="310.96" x2="252.39999999999998" y2="247.60000000000002" class="jump"></line>
+                <line data-v-c1ac0308="" x1="257.44" y1="310.96" x2="188.32" y2="387.12" class="jump"></line>
+                <line data-v-c1ac0308="" x1="392.8" y1="399.28" x2="316.48" y2="438.32" class="jump"></line>
+                <line data-v-c1ac0308="" x1="322.96000000000004" y1="639.92" x2="448.96" y2="670" class="jump"></line>
+                <line data-v-c1ac0308="" x1="322.96000000000004" y1="639.92" x2="250.95999999999998" y2="665.52" class="jump"></line>
+                <line data-v-c1ac0308="" x1="720.4" y1="140.07999999999998" x2="652" y2="154.8" class="jump"></line>
+                <line data-v-c1ac0308="" x1="720.4" y1="140.07999999999998" x2="759.28" y2="98.48" class="jump"></line>
+                <line data-v-c1ac0308="" x1="142.95999999999998" y1="227.12" x2="238.72000000000003" y2="204.72000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="142.95999999999998" y1="227.12" x2="186.16" y2="286" class="jump"></line>
+                <line data-v-c1ac0308="" x1="142.95999999999998" y1="227.12" x2="134.32" y2="332.71999999999997" class="jump"></line>
+                <line data-v-c1ac0308="" x1="142.95999999999998" y1="227.12" x2="93.28" y2="153.52" class="jump"></line>
+                <line data-v-c1ac0308="" x1="142.95999999999998" y1="227.12" x2="199.12" y2="128.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="523.12" y1="318" x2="188.32" y2="387.12" class="jump"></line>
+                <line data-v-c1ac0308="" x1="316.48" y1="438.32" x2="392.8" y2="512.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="134.32" y1="332.71999999999997" x2="112" y2="423.6" class="jump"></line>
+                <line data-v-c1ac0308="" x1="134.32" y1="332.71999999999997" x2="238.72000000000003" y2="204.72000000000003" class="jump"></line>
+                <line data-v-c1ac0308="" x1="467.68" y1="34.480000000000004" x2="385.59999999999997" y2="31.28" class="jump"></line>
+                <line data-v-c1ac0308="" x1="467.68" y1="34.480000000000004" x2="759.28" y2="98.48" class="jump"></line>
+                <line data-v-c1ac0308="" x1="312.88" y1="95.92" x2="199.12" y2="128.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="238.72000000000003" y1="204.72000000000003" x2="186.16" y2="286" class="jump"></line>
+                <line data-v-c1ac0308="" x1="238.72000000000003" y1="204.72000000000003" x2="252.39999999999998" y2="247.60000000000002" class="jump"></line>
+                <line data-v-c1ac0308="" x1="238.72000000000003" y1="204.72000000000003" x2="351.76" y2="211.76" class="jump"></line>
+                <line data-v-c1ac0308="" x1="238.72000000000003" y1="204.72000000000003" x2="199.12" y2="128.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="238.72000000000003" y1="204.72000000000003" x2="497.2" y2="400.55999999999995" class="jump"></line>
+                <line data-v-c1ac0308="" x1="173.92" y1="497.2" x2="199.12" y2="449.20000000000005" class="jump"></line>
+                <line data-v-c1ac0308="" x1="173.92" y1="497.2" x2="217.84" y2="560.56" class="jump"></line>
+                <line data-v-c1ac0308="" x1="173.92" y1="497.2" x2="112" y2="423.6" class="jump"></line>
+                <line data-v-c1ac0308="" x1="217.84" y1="560.56" x2="86.80000000000001" y2="537.52" class="jump"></line>
+                <line data-v-c1ac0308="" x1="199.12" y1="128.56" x2="93.28" y2="153.52" class="jump"></line>
+                <line data-v-c1ac0308="" x1="199.12" y1="128.56" x2="40" y2="278.32" class="jump"></line>
+                <line data-v-c1ac0308="" x1="199.12" y1="128.56" x2="351.76" y2="211.76" class="jump"></line>
+                <line data-v-c1ac0308="" x1="250.95999999999998" y1="413.36" x2="188.32" y2="387.12" class="jump"></line>
+                <line data-v-c1ac0308="" x1="250.95999999999998" y1="413.36" x2="199.12" y2="449.20000000000005" class="jump"></line>
+                <line data-v-c1ac0308="" x1="112" y1="423.6" x2="188.32" y2="387.12" class="jump"></line>
+                <line data-v-c1ac0308="" x1="112" y1="423.6" x2="199.12" y2="449.20000000000005" class="jump"></line>
+                <line data-v-c1ac0308="" x1="112" y1="423.6" x2="86.80000000000001" y2="537.52" class="jump"></line>
+                <line data-v-c1ac0308="" x1="112" y1="423.6" x2="40" y2="278.32" class="jump"></line>
+                <line data-v-c1ac0308="" x1="448.96" y1="670" x2="527.44" y2="648.88" class="jump"></line>
+                <line data-v-c1ac0308="" x1="448.96" y1="670" x2="538.24" y2="591.92" class="jump"></line>
+                <line data-v-c1ac0308="" x1="93.28" y1="153.52" x2="40" y2="278.32" class="jump"></line>
+                <line data-v-c1ac0308="" x1="40" y1="278.32" x2="86.80000000000001" y2="537.52" class="jump"></line>
+                <line data-v-c1ac0308="" x1="250.95999999999998" y1="665.52" x2="115.6" y2="628.4000000000001" class="jump"></line>
+                <line data-v-c1ac0308="" x1="86.80000000000001" y1="537.52" x2="115.6" y2="628.4000000000001" class="jump"></line>
+                <line data-v-c1ac0308="" x1="538.24" y1="591.92" x2="527.44" y2="648.88" class="jump"></line>
+                <line data-v-c1ac0308="" x1="252.39999999999998" y1="247.60000000000002" x2="188.32" y2="387.12" class="jump"></line>
+                <line data-v-c1ac0308="" x1="252.39999999999998" y1="247.60000000000002" x2="186.16" y2="286" class="jump"></line>
+                <line data-v-c1ac0308="" x1="252.39999999999998" y1="247.60000000000002" x2="351.76" y2="211.76" class="jump"></line>
+                <line data-v-c1ac0308="" x1="199.12" y1="449.20000000000005" x2="188.32" y2="387.12" class="jump"></line>
+                <line data-v-c1ac0308="" x1="188.32" y1="387.12" x2="186.16" y2="286" class="jump"></line>
+                <!-- #endregion -->
+                
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="496.48" cy="433.84000000000003" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="496.48" y="448.84000000000003" class="region-name">Derelik</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="475.59999999999997" cy="255.92" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="475.59999999999997" y="270.91999999999996" class="region-name">The Forge</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="488.56" cy="167.6" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="488.56" y="182.6" class="region-name">Vale of the Silent</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="674.32" cy="550.9599999999999" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="674.32" y="565.9599999999999" class="region-name">Detorid</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="623.9200000000001" cy="502.96" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="623.9200000000001" y="517.96" class="region-name">Wicked Creek</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="639.04" cy="446.64" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="639.04" y="461.64" class="region-name">Scalding Pass</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="415.84000000000003" cy="133.68" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="415.84000000000003" y="148.68" class="region-name">Tribute</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="528.1600000000001" cy="485.03999999999996" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="528.1600000000001" y="500.03999999999996" class="region-name">Curse</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="657.76" cy="223.28" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="657.76" y="238.28" class="region-name">Malpais</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="430.96000000000004" cy="564.4" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="430.96000000000004" y="579.4" class="region-name">Catch</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="426.64000000000004" cy="88.88" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="426.64000000000004" y="103.88" class="region-name">Venal</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="414.40000000000003" cy="190.64" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="414.40000000000003" y="205.64" class="region-name">Lonetrek</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="721.12" cy="259.76" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="721.12" y="274.76" class="region-name">The Spire</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="284.08000000000004" cy="488.24" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="284.08000000000004" y="503.24" class="region-name">Tash-Murkon</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="756.4" cy="195.12" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="756.4" y="210.12" class="region-name">Outer Passage</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="350.32" cy="592.56" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="350.32" y="607.56" class="region-name">Stain</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="339.52" cy="140.72" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="339.52" y="155.72" class="region-name">Pure Blind</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="521.6800000000001" cy="539.44" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="521.6800000000001" y="554.44" class="region-name">Immensea</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="595.12" cy="252.71999999999997" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="595.12" y="267.71999999999997" class="region-name">Etherium Reach</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="559.12" cy="374.32000000000005" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="559.12" y="389.32000000000005" class="region-name">Molden Heath</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="531.04" cy="215.6" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="531.04" y="230.6" class="region-name">Geminate</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="492.88" cy="364.08000000000004" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="492.88" y="379.08000000000004" class="region-name">Heimatar</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="455.43999999999994" cy="614.32" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="455.43999999999994" y="629.32" class="region-name">Impass</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="327.28000000000003" cy="318.64" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="327.28000000000003" y="333.64" class="region-name">Sinq Laison</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="397.84" cy="255.27999999999997" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="397.84" y="270.28" class="region-name">The Citadel</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="590.08" cy="182.32" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="590.08" y="197.32" class="region-name">The Kalevala Expanse</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="319.36" cy="52.400000000000006" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="319.36" y="67.4" class="region-name">Deklein</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="392.8" cy="449.84000000000003" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="392.8" y="464.84000000000003" class="region-name">Devoid</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="257.44" cy="310.32" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="257.44" y="325.32" class="region-name">Everyshore</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="392.8" cy="398.64" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="392.8" y="413.64" class="region-name">The Bleak Lands</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="322.96000000000004" cy="639.28" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="322.96000000000004" y="654.28" class="region-name">Esoteria</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="721.12" cy="139.44" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="721.12" y="154.44" class="region-name">Oasa</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="142.24" cy="226.48" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="142.24" y="241.48" class="region-name">Syndicate</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="467.68" cy="34.480000000000004" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="467.68" y="49.480000000000004" class="region-name">Tenal</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="312.88" cy="95.28" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="312.88" y="110.28" class="region-name">Fade</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="392.8" cy="511.92" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="392.8" y="526.9200000000001" class="region-name">Providence</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="238.72000000000003" cy="204.08" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="238.72000000000003" y="219.08" class="region-name">Placid</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="217.84" cy="559.92" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="217.84" y="574.92" class="region-name">Querious</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="199.12" cy="127.92" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="199.12" y="142.92000000000002" class="region-name">Cloud Ring</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="250.95999999999998" cy="412.71999999999997" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="250.95999999999998" y="427.71999999999997" class="region-name">Kador</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="760" cy="97.84" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="760" y="112.84" class="region-name">Cobalt Edge</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="111.28" cy="422.96" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="111.28" y="437.96" class="region-name">Aridia</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="448.96" cy="670" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="448.96" y="685" class="region-name">Feythabolis</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="92.56" cy="152.88" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="92.56" y="167.88" class="region-name">Outer Ring</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="40" cy="277.68" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="40" y="292.68" class="region-name">Fountain</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="250.95999999999998" cy="664.88" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="250.95999999999998" y="679.88" class="region-name">Paragon Soul</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="86.08" cy="536.88" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="86.08" y="551.88" class="region-name">Delve</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="538.24" cy="591.28" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="538.24" y="606.28" class="region-name">Tenerifis</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="527.44" cy="648.24" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="527.44" y="663.24" class="region-name">Omist</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="114.88" cy="627.76" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="114.88" y="642.76" class="region-name">Period Basis</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="199.12" cy="448.56" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="199.12" y="463.56" class="region-name">Kor-Azor</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="187.6" cy="386.48" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="187.6" y="401.48" class="region-name">Genesis</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="185.44" cy="286" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="185.44" y="301" class="region-name">Verge Vendor</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" cx="351.76" cy="211.11999999999998" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="351.76" y="226.11999999999998" class="region-name">Black Rise</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region no-click">
+                    <circle data-v-c1ac0308="" cx="497.2" cy="399.91999999999996" r="5" class="region-icon"></circle>
+                    <text data-v-c1ac0308="" x="497.2" y="414.91999999999996" class="region-name">Yasna Zakh</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="756.4" cy="351.28" r="5"></circle>
+                    <text data-v-c1ac0308="" x="756.4" y="377.28" class="region-name">Cache</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="723.28" cy="462.64000000000004" r="5"></circle>
+                    <text data-v-c1ac0308="" x="723.28" y="488.64000000000004" class="region-name">Insmother</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="630.4" cy="385.20000000000005" r="5"></circle>
+                    <text data-v-c1ac0308="" x="630.4" y="411.20000000000005" class="region-name">Great Wildlands</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="523.12" cy="317.36" r="5"></circle>
+                    <text data-v-c1ac0308="" x="523.12" y="343.36" class="region-name">Metropolis</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="316.48" cy="437.68" r="5"></circle>
+                    <text data-v-c1ac0308="" x="316.48" y="463.68" class="region-name">Domain</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="133.60000000000002" cy="332.08" r="5"></circle>
+                    <text data-v-c1ac0308="" x="133.60000000000002" y="358.08" class="region-name">Solitude</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="173.2" cy="496.56" r="5"></circle>
+                    <text data-v-c1ac0308="" x="173.2" y="522.56" class="region-name">Khanid</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="385.59999999999997" cy="30.64" r="5"></circle>
+                    <text data-v-c1ac0308="" x="385.59999999999997" y="56.64" class="region-name">Branch</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="251.67999999999998" cy="246.96" r="5"></circle>
+                    <text data-v-c1ac0308="" x="251.67999999999998" y="272.96000000000004" class="region-name">Essence</text>
+                </g>
+                <g data-v-c1ac0308="" class="inactive-region" onclick="openMap(this)">
+                    <circle data-v-c1ac0308="" class="region-icon" cx="652" cy="154.16" r="5"></circle>
+                    <text data-v-c1ac0308="" x="652" y="180.16" class="region-name">Perrigen Falls</text>
+                </g>
+            </g>
+        </svg>
+        <p class="theft">
+            The map UI is shamelessly stolen directly from eve-scout.
+            <!-- What can I say, I bad (at best) at UI stuff. -->
+        </p>
+	</body>
+</html>
